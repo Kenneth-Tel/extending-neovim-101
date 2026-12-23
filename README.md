@@ -307,5 +307,23 @@ Here's the things you most likely will be using, ranked in terms of likely usage
 | **3** | api-global  | Your catch-all search stop (`:help api-global`). Home to everyday helpers. |
 | **4** | api-buffer | Core text manipulation: reading/writing lines. |
 | **5** | api-window | Lets you read or move the cursor, and resize splits. |
+| **6** | api-win_config | Create, manipulate, edit windows. |
 
 
+
+## Really Extending Neovim (301)
+Let's make this extension:
+
+From visually selected text, when I type `<leader>cp` while visual mode, open a new window on the right, while moving the cursor there too.
+
+Let's decompose the problem. And tackle each problem indepentenly.
+
+Input (`<leader>cp`, while `visual mode`) -> Logic (`Get selected text`) -> Output(`Open a new window` on the `right`, and `put the cursor there too`)
+
+*Input* If you did exercise 2.1, this should be recognizable.
+So, here's the neat part, if you follow the docs, as given, you will naturally reach `vim.api.nvim_set_keymap()` but that's "essentially" deprecated now, in favour of `vim.keymap.set()`
+
+So, what's the difference? One lives in an API, and the other lives inside a Lua 🌟_module_🌟
+
+
+api-win_config
