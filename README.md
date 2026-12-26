@@ -287,8 +287,7 @@ Notice we can no longer do `:lua getToday()` due to the `local`. This is conside
 *Exercise 2.1:* Extend the script with a keymap with this logic:
 Input (`normal mode: TD`) -> Logic (`Get current date`) -> Output (`Insert date at cursor`)
 
-Hint: There are 2 ways to do it, because ofcourse there is:
-`rhs = vim.cmd.Today` or { opts } is `{ callback = vim.cmd.Today }`
+_hint: { opts } is `{ callback = vim.cmd.Today }`_
 
 # Really Extending Neovim (301)
 Technically, you'll learn nothing new in this section, but it will be the hardest section because of one key fact:
@@ -299,31 +298,39 @@ I'm not joking. Go read `:help api`, and you'll see the length is 4,431 lines. A
 
 Luckily for you, we can apply the 80:20 rule: 80% of what you're actually going to use lies in only 20% of the API.
 
-Here's the things you most likely will be using, ranked in terms of likely usage. _In my opinion_
+Here are the things you most likely will be using, ranked in terms of likely usage. _In my opinion._
+
 | Rank | Help Command | The general direction it exposes |
 | :--- | :--- | :--- |
 | **1** | api-command | Turns any Lua function into a `:Command` like `:Today`. |
 | **2** | api-autocmd | Runs code automatically on editor events. |
-| **3** | api-global  | Your catch-all search stop (`:help api-global`). Home to everyday helpers. |
+| **3** | api-global | Your catch-all search stop (`:help api-global`). Home to everyday helpers. |
 | **4** | api-buffer | Core text manipulation: reading/writing lines. |
 | **5** | api-window | Lets you read or move the cursor, and resize splits. |
-| **6** | api-win_config | Create, manipulate, edit windows. |
+| **6** | api-win_config | Creates, manipulates, and edits windows. |
 
-
-
-## Really Extending Neovim (301)
+## Putting some of it together (302)
 Let's make this extension:
 
-From visually selected text, when I type `<leader>cp` while visual mode, open a new window on the right, while moving the cursor there too.
+From visually selected text, when I type `<leader>cp` while in visual mode, open a new window on the right, while moving the cursor there too.
 
-Let's decompose the problem. And tackle each problem indepentenly.
+Let's decompose the problem and tackle each problem independently.
 
-Input (`<leader>cp`, while `visual mode`) -> Logic (`Get selected text`) -> Output(`Open a new window` on the `right`, and `put the cursor there too`)
+Input (`<leader>cp`, while in `visual mode`) -> Logic (`Get selected text`) -> Output (`Open a new window` on the `right`, and `put the cursor there too`)
 
-*Input* If you did exercise 2.1, this should be recognizable.
-So, here's the neat part, if you follow the docs, as given, you will naturally reach `vim.api.nvim_set_keymap()` but that's "essentially" deprecated now, in favour of `vim.keymap.set()`
+*Input:* If you did Exercise 2.1, this should be recognizable.
+So, here's the neat part: if you follow the docs as given, you will naturally reach `vim.api.nvim_set_keymap()`, but that's "essentially" deprecated now if you use Lua, in favour of `vim.keymap.set()`.
 
-So, what's the difference? One lives in an API, and the other lives inside a Lua 🌟_module_🌟
+So, what's the difference? One lives in an API, and the other lives inside a Lua 🌟 _module_ 🌟
 
+Jokes aside: APIs are the bedrock of Neovim and generally don't change. And the developers are helpful enough to create _modules_ (helper wrappers around `vim.api` with Lua), with this important note: *They are allowed to change.*
 
-api-win_config
+That said, which simply prints "hello", with the input
+
+```lua
+local function my_extension()
+    print("Hello")
+end
+
+vim.keymap.set('x', '<leader>cp', my_extension)
+```
